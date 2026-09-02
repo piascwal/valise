@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Valise — générateur de checklist de voyage</title>
+  <meta name="description" content="Générez la liste de ce qu'il faut emporter selon le nombre de voyageurs, la durée, le type de voyage et la saison. Exportable et personnalisable.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧳</text></svg>">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-logo" aria-hidden="true">🧳</span>
+    <span>
+      <strong>Valise</strong>
+      <small>La checklist qui s'adapte à votre voyage</small>
+    </span>
+  </div>
+  <div class="topbar-actions">
+    <button type="button" class="btn ghost" id="btn-rules">⭐ Mes règles</button>
+    <button type="button" class="btn ghost" id="btn-trips">💾 Mes listes</button>
+    <button type="button" class="btn primary" id="btn-export">⬇ Exporter</button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ============ Colonne de configuration ============ -->
+  <aside class="panel config" id="config-panel">
+    <form id="trip-form" autocomplete="off">
+
+      <section class="field-group">
+        <h2>Voyageurs</h2>
+        <div class="counters" id="counters"></div>
+      </section>
+
+      <section class="field-group">
+        <h2>Dates</h2>
+        <div class="row">
+          <label class="field">
+            <span>Départ</span>
+            <input type="date" id="start-date" name="startDate">
+          </label>
+          <label class="field">
+            <span>Durée (jours)</span>
+            <input type="number" id="days" name="days" min="1" max="120" value="7" inputmode="numeric">
+          </label>
+        </div>
+        <div class="row">
+          <label class="field">
+            <span>Saison</span>
+            <select id="season" name="season"></select>
+          </label>
+          <label class="field">
+            <span>Météo attendue</span>
+            <select id="climate" name="climate"></select>
+          </label>
+        </div>
+      </section>
+
+      <section class="field-group">
+        <h2>Type de voyage</h2>
+        <div class="chips" id="types"></div>
+      </section>
+
+      <section class="field-group">
+        <h2>Destination & transport</h2>
+        <label class="field">
+          <span>Destination</span>
+          <select id="destination" name="destination"></select>
+        </label>
+        <div class="chips" id="transports"></div>
+      </section>
+
+      <section class="field-group">
+        <h2>Hébergement</h2>
+        <label class="field">
+          <span>Sur place</span>
+          <select id="accommodation" name="accommodation"></select>
+        </label>
+      </section>
+
+      <section class="field-group">
+        <h2>Activités prévues</h2>
+        <div class="chips" id="activities"></div>
+      </section>
+
+      <section class="field-group">
+        <h2>Précisions</h2>
+        <div class="options" id="options"></div>
+      </section>
+
+      <div class="config-footer">
+        <button type="button" class="btn ghost small" id="btn-reset">Réinitialiser</button>
+        <span class="hint">La liste se met à jour automatiquement.</span>
+      </div>
+    </form>
+  </aside>
+
+  <!-- ============ Colonne checklist ============ -->
+  <section class="panel checklist">
+
+    <div class="checklist-head">
+      <div class="checklist-title">
+        <input type="text" id="list-title" value="Ma valise" aria-label="Titre de la liste">
+        <p class="summary" id="summary"></p>
+      </div>
+      <div class="progress-block">
+        <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+        <p class="stats" id="stats"></p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filters" id="filters">
+        <button type="button" class="chip active" data-filter="all">Tout</button>
+        <button type="button" class="chip" data-filter="todo">À préparer</button>
+        <button type="button" class="chip" data-filter="done">Fait</button>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn ghost small" id="btn-uncheck">Tout décocher</button>
+        <button type="button" class="btn ghost small" id="btn-save">Enregistrer la liste</button>
+        <button type="button" class="btn ghost small" id="btn-print">Imprimer</button>
+      </div>
+    </div>
+
+    <div id="sections" class="sections"></div>
+
+    <!-- ============ Ajout d'un article ============ -->
+    <form class="add-form" id="add-form">
+      <h2>Ajouter un article</h2>
+      <div class="add-row">
+        <input type="text" id="add-label" placeholder="Ex. : appareil à raclette" required>
+        <input type="number" id="add-qty" value="1" min="1" max="999" aria-label="Quantité">
+        <select id="add-cat" aria-label="Catégorie"></select>
+      </div>
+      <fieldset class="scope">
+        <legend>Ajouter à</legend>
+        <label><input type="radio" name="scope" value="list" checked> Cette liste uniquement</label>
+        <label><input type="radio" name="scope" value="always"> Toutes mes futures listes</label>
+        <label><input type="radio" name="scope" value="conditional"> Les voyages qui ressemblent à celui-ci</label>
+      </fieldset>
+      <div class="criteria hidden" id="criteria">
+        <p class="hint">Cochez les critères à retenir pour cette règle :</p>
+        <div class="criteria-list" id="criteria-list"></div>
+      </div>
+      <button type="submit" class="btn primary">Ajouter</button>
+    </form>
+
+    <p class="footnote">
+      Tout est enregistré dans votre navigateur — aucune donnée n'est envoyée sur Internet.
+    </p>
+  </section>
+</main>
+
+<!-- ============ Boîtes de dialogue ============ -->
+<dialog id="dlg-rules">
+  <div class="dlg-head">
+    <h2>⭐ Mes règles personnelles</h2>
+    <button type="button" class="btn ghost small" data-close>Fermer</button>
+  </div>
+  <div class="dlg-body">
+    <p class="hint">Les règles ajoutent automatiquement vos articles aux listes générées.</p>
+    <div id="rules-list"></div>
+    <h3>Articles masqués</h3>
+    <p class="hint">Articles que vous avez choisi de ne plus jamais voir proposés.</p>
+    <div id="blacklist-list"></div>
+    <h3>Sauvegarde</h3>
+    <div class="dlg-actions">
+      <button type="button" class="btn ghost small" id="btn-export-settings">Exporter mes réglages (JSON)</button>
+      <label class="btn ghost small file-btn">Importer un fichier
+        <input type="file" id="import-settings" accept="application/json,.json" hidden>
+      </label>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlg-trips">
+  <div class="dlg-head">
+    <h2>💾 Mes listes enregistrées</h2>
+    <button type="button" class="btn ghost small" data-close>Fermer</button>
+  </div>
+  <div class="dlg-body">
+    <div id="trips-list"></div>
+  </div>
+</dialog>
+
+<dialog id="dlg-export">
+  <div class="dlg-head">
+    <h2>⬇ Exporter la checklist</h2>
+    <button type="button" class="btn ghost small" data-close>Fermer</button>
+  </div>
+  <div class="dlg-body">
+    <div class="export-grid">
+      <button type="button" class="btn" data-export="md">📝 Markdown (.md)</button>
+      <button type="button" class="btn" data-export="txt">📄 Texte (.txt)</button>
+      <button type="button" class="btn" data-export="csv">📊 Tableur (.csv)</button>
+      <button type="button" class="btn" data-export="json">🗄️ JSON (.json)</button>
+      <button type="button" class="btn" data-export="print">🖨️ Imprimer / PDF</button>
+      <button type="button" class="btn" data-export="copy">📋 Copier le texte</button>
+      <button type="button" class="btn" data-export="link">🔗 Copier un lien de partage</button>
+      <button type="button" class="btn" data-export="share">📤 Partager…</button>
+    </div>
+    <h3>Aperçu</h3>
+    <pre class="preview" id="export-preview"></pre>
+  </div>
+</dialog>
+
+<div class="toast-stack" id="toasts" aria-live="polite"></div>
+
+<script src="assets/catalog.js"></script>
+<script src="assets/storage.js"></script>
+<script src="assets/engine.js"></script>
+<script src="assets/export.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
