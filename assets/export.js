@@ -30,16 +30,42 @@
     return 'valise-' + d + '-' + c.days + 'j';
   }
 
+  /* Groupes affichés selon la vue : par valise ou par catégorie ---------- */
+  function groupsOf(result, view) {
+    if (view === 'bag') {
+      return result.bags.map((bag) => ({
+        id: bag.id, label: bag.label, icon: bag.icon,
+        items: bag.items.map((i) => ({
+          item: i, qty: i.perUnit, checked: i.checkedBags.indexOf(bag.id) >= 0
+        }))
+      }));
+    }
+    return result.sections.map((s) => ({
+      id: s.id, label: s.label, icon: s.icon,
+      items: s.items.map((i) => ({ item: i, qty: i.qty, checked: i.checked }))
+    }));
+  }
+
+  const catLabel = (id) => {
+    const c = D.CATEGORIES.find((x) => x.id === id);
+    return c ? c.icon + ' ' + c.label : id;
+  };
+
   /* Formats --------------------------------------------------------------- */
-  function toMarkdown(result, title) {
+  function toMarkdown(result, title, view) {
     const c = result.context;
     const out = ['# ' + (title || 'Ma valise'), '', '_' + summary(c) + '_', ''];
     if (c.startDate) out.push('Départ : ' + c.startDate, '');
-    result.sections.forEach((s) => {
-      out.push('## ' + s.icon + ' ' + s.label, '');
-      s.items.forEach((i) => {
-        out.push('- [' + (i.checked ? 'x' : ' ') + '] ' + i.label +
-          (i.qty > 1 ? ' — ×' + i.qty : '') + (i.note ? ' _(' + i.note + ')_' : ''));
+    groupsOf(result, view).forEach((g) => {
+      out.push('## ' + g.icon + ' ' + g.label, '');
+      let lastCat = null;
+      g.items.forEach((row) => {
+        if (view === 'bag' && row.item.cat !== lastCat) {
+          lastCat = row.item.cat;
+          out.push('### ' + catLabel(lastCat), '');
+        }
+        out.push('- [' + (row.checked ? 'x' : ' ') + '] ' + row.item.label +
+          (row.qty > 1 ? ' — ×' + row.qty : '') + (row.item.note ? ' _(' + row.item.note + ')_' : ''));
       });
       out.push('');
     });
@@ -48,14 +74,19 @@
     return out.join('\n');
   }
 
-  function toText(result, title) {
+  function toText(result, title, view) {
     const c = result.context;
     const out = [(title || 'MA VALISE').toUpperCase(), summary(c), ''];
-    result.sections.forEach((s) => {
-      out.push(s.label.toUpperCase());
-      s.items.forEach((i) => {
-        out.push('  [' + (i.checked ? 'x' : ' ') + '] ' + i.label + (i.qty > 1 ? ' x' + i.qty : '') +
-          (i.note ? ' (' + i.note + ')' : ''));
+    groupsOf(result, view).forEach((g) => {
+      out.push(g.label.toUpperCase());
+      let lastCat = null;
+      g.items.forEach((row) => {
+        if (view === 'bag' && row.item.cat !== lastCat) {
+          lastCat = row.item.cat;
+          out.push('  - ' + catLabel(lastCat).replace(/^\S+\s/, '') + ' -');
+        }
+        out.push('  [' + (row.checked ? 'x' : ' ') + '] ' + row.item.label +
+          (row.qty > 1 ? ' x' + row.qty : '') + (row.item.note ? ' (' + row.item.note + ')' : ''));
       });
       out.push('');
     });
@@ -68,25 +99,33 @@
     return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
 
-  function toCSV(result) {
-    const rows = [['Categorie', 'Article', 'Quantite', 'Note', 'Coche', 'Origine']];
-    result.sections.forEach((s) => {
-      s.items.forEach((i) => rows.push([s.label, i.label, i.qty, i.note, i.checked ? 'oui' : 'non', i.source]));
+  function toCSV(result, view) {
+    const bag = view === 'bag';
+    const rows = [[bag ? 'Valise' : 'Categorie', 'Categorie', 'Article', 'Quantite', 'Note', 'Coche', 'Origine']];
+    groupsOf(result, view).forEach((g) => {
+      g.items.forEach((row) => rows.push([
+        g.label, catLabel(row.item.cat).replace(/^\S+\s/, ''), row.item.label,
+        row.qty, row.item.note, row.checked ? 'oui' : 'non', row.item.source
+      ]));
     });
-    return '﻿' + rows.map((r) => r.map(csvCell).join(';')).join('\r\n');
+    return '\ufeff' + rows.map((r) => r.map(csvCell).join(';')).join('\r\n');
   }
 
-  function toJSON(result, title) {
+  function toJSON(result, title, view) {
     return JSON.stringify({
       titre: title || 'Ma valise',
       genereLe: new Date().toISOString(),
+      vue: view === 'bag' ? 'par-valise' : 'par-categorie',
       contexte: result.context,
       resume: summary(result.context),
       total: result.total,
       pieces: result.pieces,
-      categories: result.sections.map((s) => ({
-        id: s.id, label: s.label,
-        articles: s.items.map((i) => ({ label: i.label, quantite: i.qty, note: i.note, coche: i.checked, origine: i.source }))
+      groupes: groupsOf(result, view).map((g) => ({
+        id: g.id, label: g.label,
+        articles: g.items.map((row) => ({
+          label: row.item.label, categorie: row.item.cat, quantite: row.qty,
+          note: row.item.note, coche: row.checked, origine: row.item.source
+        }))
       }))
     }, null, 2);
   }

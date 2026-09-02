@@ -54,8 +54,23 @@
       write(KEYS.rules, rules);
     },
 
-    getBlacklist: () => read(KEYS.blacklist, []),
+    /* Corbeille : articles supprimés définitivement.
+       Stockés sous forme d'objets { key, label, cat, at } ; les anciennes
+       versions stockaient de simples chaînes, converties à la lecture. */
+    getBlacklist: () => read(KEYS.blacklist, []).map((e) => (
+      typeof e === 'string' ? { key: e, label: e, cat: 'perso', at: null } : e
+    )),
     setBlacklist: (v) => write(KEYS.blacklist, v),
+    getBlacklistKeys: function () { return this.getBlacklist().map((e) => e.key); },
+    addToBlacklist: function (entry) {
+      const list = this.getBlacklist();
+      if (list.some((e) => e.key === entry.key)) return;
+      list.unshift(Object.assign({ at: new Date().toISOString() }, entry));
+      write(KEYS.blacklist, list);
+    },
+    restoreFromBlacklist: function (key) {
+      write(KEYS.blacklist, this.getBlacklist().filter((e) => e.key !== key));
+    },
 
     getManual: () => read(KEYS.manual, []),
     setManual: (v) => write(KEYS.manual, v),

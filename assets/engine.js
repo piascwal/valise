@@ -35,17 +35,15 @@
     }
   }
 
-  /* --- Quantité finale d'un article ------------------------------------ */
-  function quantity(item, c) {
+  /* --- Quantité par unité (par personne, par bébé, par voyage…) --------- */
+  function perUnitQty(item, c) {
     const q = item.qty || { per: 'trip' };
-    const n = unitCount(q.per || 'trip', c);
-    if (n <= 0) return 0;
-    let perUnit = (q.base != null ? q.base : (q.perDay ? 0 : 1)) + (q.perDay || 0) * c.days;
+    if (unitCount(q.per || 'trip', c) <= 0) return 0;
+    let n = (q.base != null ? q.base : (q.perDay ? 0 : 1)) + (q.perDay || 0) * c.days;
     const cap = typeof q.cap === 'function' ? q.cap(c) : q.cap;
-    if (cap != null) perUnit = Math.min(perUnit, cap);
-    if (q.min != null) perUnit = Math.max(perUnit, q.min);
-    perUnit = Math.max(1, Math.ceil(perUnit));
-    return perUnit * n;
+    if (cap != null) n = Math.min(n, cap);
+    if (q.min != null) n = Math.max(n, q.min);
+    return Math.max(1, Math.ceil(n));
   }
 
   /* --- Évaluation des conditions --------------------------------------- */
@@ -115,83 +113,149 @@
     };
   }
 
+  /* --- Composition des valises ------------------------------------------ */
+  /* Une « valise » par voyageur, plus un bagage commun et la liste maison.  */
+  function buildBags(c, names) {
+    names = names || {};
+    const bags = [{ id: 'commun', label: names.commun || 'Bagage commun', icon: '🎒', kind: 'commun' }];
+    for (let i = 1; i <= c.adults; i++) {
+      bags.push({ id: 'adult-' + i, label: names['adult-' + i] || 'Adulte ' + i, icon: '🧑', kind: 'adult', index: i });
+    }
+    for (let i = 1; i <= c.children; i++) {
+      bags.push({ id: 'child-' + i, label: names['child-' + i] || 'Enfant ' + i, icon: '🧒', kind: 'child', index: i });
+    }
+    for (let i = 1; i <= c.babies; i++) {
+      bags.push({ id: 'baby-' + i, label: names['baby-' + i] || 'Bébé ' + i, icon: '👶', kind: 'baby', index: i });
+    }
+    bags.push({ id: 'maison', label: names.maison || 'Avant de partir', icon: '🏡', kind: 'maison' });
+    return bags;
+  }
+
+  /* Valises concernées par un article, selon son unité de quantité --------- */
+  function bagsFor(item, bags) {
+    if (item.cat === 'maison') return ['maison'];
+    const kinds = {
+      person: ['adult', 'child', 'baby'],
+      personBig: ['adult', 'child'],
+      adult: ['adult'],
+      child: ['child'],
+      baby: ['baby']
+    }[item.per];
+    if (!kinds) return ['commun'];
+    const ids = bags.filter((b) => kinds.indexOf(b.kind) >= 0).map((b) => b.id);
+    return ids.length ? ids : ['commun'];
+  }
+
   /* --- Génération ------------------------------------------------------- */
-  /* rules     : règles personnalisées de l'utilisateur (toujours / conditionnelles)
-     blacklist : clés d'articles à ne plus jamais proposer
-     manual    : articles ajoutés à la main sur cette liste
-     checked   : état des cases à cocher (par clé) */
+  /* rules        : règles personnalisées (toujours / conditionnelles)
+     blacklist    : clés d'articles à ne plus jamais proposer
+     manual       : articles ajoutés à la main sur cette liste
+     isChecked    : (bagId, key) => booléen                                   */
   function generate(cfg, opts) {
     opts = opts || {};
     const c = buildContext(cfg);
     const rules = opts.rules || [];
     const blacklist = opts.blacklist || [];
     const manual = opts.manual || [];
-    const checked = opts.checked || {};
+    const isChecked = opts.isChecked || (() => false);
+    const bags = buildBags(c, cfg.names);
     const byKey = new Map();
 
     const add = (entry) => {
       const key = norm(entry.label);
-      if (!key || entry.qty <= 0) return;
-      if (blacklist.includes(key)) return;
+      if (!key || entry.perUnit <= 0) return;
+      if (blacklist.indexOf(key) >= 0) return;
       const prev = byKey.get(key);
       if (prev) {
-        prev.qty = Math.max(prev.qty, entry.qty);
+        prev.perUnit = Math.max(prev.perUnit, entry.perUnit);
         prev.note = prev.note || entry.note;
         if (prev.source === 'auto' && entry.source !== 'auto') prev.source = entry.source;
         return;
       }
       entry.key = key;
-      entry.checked = !!checked[key];
       byKey.set(key, entry);
+    };
+
+    const entryFor = (def, source, ruleId) => {
+      const per = (def.qty && def.qty.per) || 'trip';
+      return {
+        label: def.label,
+        cat: def.cat || 'perso',
+        note: def.note || '',
+        per: per,
+        perUnit: perUnitQty(def, c),
+        units: unitCount(per, c),
+        source: source,
+        ruleId: ruleId
+      };
     };
 
     // 1. Catalogue
     D.ITEMS.forEach((item) => {
       if (!matches(item.when, c)) return;
-      add({ label: item.label, cat: item.cat, note: item.note || '', qty: quantity(item, c), source: 'auto' });
+      add(entryFor(item, 'auto'));
     });
 
     // 2. Règles personnalisées (sans condition = toutes les listes)
     rules.forEach((rule) => {
       if (rule.enabled === false) return;
       const conditional = rule.when && Object.keys(rule.when).some(
-        (k) => Array.isArray(rule.when[k]) ? rule.when[k].length : rule.when[k] != null
+        (k) => k !== 'all' && (Array.isArray(rule.when[k]) ? rule.when[k].length : rule.when[k] != null)
       );
       if (conditional && !matches(rule.when, c)) return;
-      add({
-        label: rule.label,
-        cat: rule.cat || 'perso',
-        note: rule.note || '',
-        qty: quantity(rule, c),
-        source: conditional ? 'rule' : 'global',
-        ruleId: rule.id
-      });
+      add(entryFor(rule, conditional ? 'rule' : 'global', rule.id));
     });
 
     // 3. Ajouts manuels de la liste courante
-    manual.forEach((m) => {
-      add({ label: m.label, cat: m.cat || 'perso', note: m.note || '', qty: m.qty || 1, source: 'manual' });
+    manual.forEach((m) => add(entryFor(m, 'manual')));
+
+    // 4. Répartition dans les valises + état des cases
+    const items = Array.from(byKey.values());
+    let instances = 0, done = 0, pieces = 0;
+    items.forEach((item) => {
+      item.bags = bagsFor(item, bags);
+      item.qty = item.perUnit * Math.max(1, item.units);
+      item.checkedBags = item.bags.filter((b) => isChecked(b, item.key));
+      item.checked = item.checkedBags.length === item.bags.length;
+      instances += item.bags.length;
+      done += item.checkedBags.length;
+      pieces += item.qty;
     });
 
-    // 4. Regroupement par catégorie, dans l'ordre du référentiel
-    const items = Array.from(byKey.values());
+    // 5. Regroupement par catégorie
     const sections = D.CATEGORIES
       .map((cat) => ({
-        id: cat.id,
-        label: cat.label,
-        icon: cat.icon,
-        items: items.filter((i) => i.cat === cat.id).sort((a, b) => a.label.localeCompare(b.label, 'fr'))
+        id: cat.id, label: cat.label, icon: cat.icon,
+        items: items.filter((i) => i.cat === cat.id).sort(byLabel)
       }))
       .filter((s) => s.items.length);
 
+    // 6. Regroupement par valise (sous-groupes par catégorie)
+    const catOrder = {};
+    D.CATEGORIES.forEach((cat, i) => { catOrder[cat.id] = i; });
+    const bagGroups = bags.map((bag) => {
+      const list = items.filter((i) => i.bags.indexOf(bag.id) >= 0)
+        .sort((a, b) => (catOrder[a.cat] - catOrder[b.cat]) || byLabel(a, b));
+      return Object.assign({}, bag, {
+        items: list,
+        done: list.filter((i) => i.checkedBags.indexOf(bag.id) >= 0).length,
+        pieces: list.reduce((s, i) => s + i.perUnit, 0)
+      });
+    }).filter((b) => b.items.length);
+
     return {
       context: c,
-      sections,
+      items: items,
+      sections: sections,
+      bags: bagGroups,
       total: items.length,
-      pieces: items.reduce((s, i) => s + i.qty, 0),
-      done: items.filter((i) => i.checked).length
+      instances: instances,
+      done: done,
+      pieces: pieces
     };
   }
 
-  window.VALISE_ENGINE = { generate, buildContext, seasonOf, defaultClimate, matches, quantity, norm };
+  const byLabel = (a, b) => a.label.localeCompare(b.label, 'fr');
+
+  window.VALISE_ENGINE = { generate, buildContext, buildBags, seasonOf, defaultClimate, matches, perUnitQty, unitCount, norm };
 })();

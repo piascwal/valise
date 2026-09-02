@@ -36,6 +36,18 @@ Le dépôt peut aussi être publié tel quel avec **GitHub Pages**
 Le catalogue contient plus de 200 articles répartis en 18 catégories, dont une
 liste **« Avant de partir »** pour la maison (poubelles, volets, plantes, courrier…).
 
+### Deux affichages
+
+- **Par valise** (par défaut) : une liste par voyageur — *Adulte 1*, *Enfant 1*, *Bébé 1* —
+  avec les quantités **par personne**, plus un *Bagage commun* pour ce qui se partage
+  (papiers, trousse à pharmacie, matériel de camping…) et une liste *Avant de partir*
+  pour la maison. Chaque valise se renomme d'un clic sur son titre (« Papa », « Léa »…)
+  et se coche indépendamment : cocher un t-shirt dans la valise de l'un ne le coche pas
+  chez l'autre.
+- **Par catégorie** : la liste complète regroupée par thème, avec les quantités
+  totales pour le groupe. Une case grisée y signale un article déjà coché dans
+  certaines valises seulement.
+
 ### Calcul des quantités
 
 Chaque article porte une règle de quantité : une base, un éventuel *par jour*, une
@@ -54,15 +66,27 @@ Trois portées lors de l'ajout d'un article, directement sous la checklist :
    présence d'enfants / d'un bébé / d'un animal) et l'article n'apparaîtra que
    lorsque la configuration correspond (badge « règle »).
 
+L'unité de quantité est au choix : pour le voyage, par personne, par adulte, par enfant
+ou par bébé — c'est elle qui décide dans quelle valise l'article atterrit.
+
 Les règles se gèrent depuis **⭐ Mes règles** (activer, désactiver, supprimer).
-Retirer un article proposé par le catalogue propose aussi de **ne plus jamais le suggérer** ;
-ces articles masqués se réaffichent depuis le même écran.
+
+### Retirer et remettre
+
+- **✕** retire l'article de la liste en cours seulement.
+- **Glisser la ligne vers la gauche** (souris ou doigt) fait apparaître une corbeille :
+  l'article est alors supprimé définitivement et ne sera plus proposé dans aucune liste.
+- **🗑 Corbeille** dans la barre du haut recense les deux cas — supprimés définitivement
+  et retirés de la liste en cours — et les remet en un clic. Un compteur signale
+  ce qu'elle contient, et chaque suppression reste annulable depuis sa notification.
 
 ## Exports
 
 Markdown, texte brut, CSV (tableur), JSON, impression / PDF (mise en page deux colonnes),
 copie dans le presse-papier, partage natif et lien de partage (la configuration est
-encodée dans l'URL, rien n'est envoyé sur un serveur).
+encodée dans l'URL, rien n'est envoyé sur un serveur). Tous suivent l'affichage
+courant : en vue « par valise », on obtient une liste par voyageur, prête à imprimer
+et à distribuer.
 
 Les réglages (règles, articles masqués, listes enregistrées) s'exportent et se
 réimportent en JSON pour passer d'un appareil à l'autre.
