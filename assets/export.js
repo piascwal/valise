@@ -30,26 +30,23 @@
     return 'valise-' + d + '-' + c.days + 'j';
   }
 
-  /* Groupes affichés selon la vue : par valise ou par catégorie ---------- */
-  function groupsOf(result, view) {
-    if (view === 'bag') {
-      return result.bags.map((bag) => ({
-        id: bag.id, label: bag.label, icon: bag.icon,
-        items: bag.items.map((i) => ({
-          item: i, qty: i.perUnit, checked: i.checkedBags.indexOf(bag.id) >= 0
-        }))
-      }));
-    }
-    return result.sections.map((s) => ({
-      id: s.id, label: s.label, icon: s.icon,
-      items: s.items.map((i) => ({ item: i, qty: i.qty, checked: i.checked }))
+  /* Groupes affichés selon le découpage courant : zone, bag, moment ou cat.
+     Par valise, quantités et cases sont celles du voyageur concerné. ------ */
+  function groupsOf(result, lens) {
+    const bag = lens === 'bag';
+    return (result.groups[lens] || result.groups.zone).map((g) => ({
+      id: g.id, label: g.label,
+      items: g.items.map((i) => ({
+        item: i,
+        qty: bag ? i.perUnit : i.qty,
+        checked: bag ? i.checkedBags.indexOf(g.id) >= 0 : i.checked
+      }))
     }));
   }
 
-  const catLabel = (id) => {
-    const c = D.CATEGORIES.find((x) => x.id === id);
-    return c ? c.icon + ' ' + c.label : id;
-  };
+  const catLabel = (id) => label(D.CATEGORIES, id);
+  const LENS_NAME = { zone: 'Piece', bag: 'Valise', moment: 'Moment', cat: 'Theme' };
+  const LENS_SLUG = { zone: 'par-piece', bag: 'par-valise', moment: 'par-moment', cat: 'par-categorie' };
 
   /* Formats --------------------------------------------------------------- */
   function toMarkdown(result, title, view) {
@@ -57,10 +54,10 @@
     const out = ['# ' + (title || 'Ma valise'), '', '_' + summary(c) + '_', ''];
     if (c.startDate) out.push('Départ : ' + c.startDate, '');
     groupsOf(result, view).forEach((g) => {
-      out.push('## ' + g.icon + ' ' + g.label, '');
+      out.push('## ' + g.label, '');
       let lastCat = null;
       g.items.forEach((row) => {
-        if (view === 'bag' && row.item.cat !== lastCat) {
+        if (view !== 'cat' && row.item.cat !== lastCat) {
           lastCat = row.item.cat;
           out.push('### ' + catLabel(lastCat), '');
         }
@@ -81,9 +78,9 @@
       out.push(g.label.toUpperCase());
       let lastCat = null;
       g.items.forEach((row) => {
-        if (view === 'bag' && row.item.cat !== lastCat) {
+        if (view !== 'cat' && row.item.cat !== lastCat) {
           lastCat = row.item.cat;
-          out.push('  - ' + catLabel(lastCat).replace(/^\S+\s/, '') + ' -');
+          out.push('  - ' + catLabel(lastCat) + ' -');
         }
         out.push('  [' + (row.checked ? 'x' : ' ') + '] ' + row.item.label +
           (row.qty > 1 ? ' x' + row.qty : '') + (row.item.note ? ' (' + row.item.note + ')' : ''));
@@ -100,11 +97,10 @@
   }
 
   function toCSV(result, view) {
-    const bag = view === 'bag';
-    const rows = [[bag ? 'Valise' : 'Categorie', 'Categorie', 'Article', 'Quantite', 'Note', 'Coche', 'Origine']];
+    const rows = [[LENS_NAME[view], 'Categorie', 'Article', 'Quantite', 'Note', 'Coche', 'Origine']];
     groupsOf(result, view).forEach((g) => {
       g.items.forEach((row) => rows.push([
-        g.label, catLabel(row.item.cat).replace(/^\S+\s/, ''), row.item.label,
+        g.label, catLabel(row.item.cat), row.item.label,
         row.qty, row.item.note, row.checked ? 'oui' : 'non', row.item.source
       ]));
     });
@@ -115,7 +111,7 @@
     return JSON.stringify({
       titre: title || 'Ma valise',
       genereLe: new Date().toISOString(),
-      vue: view === 'bag' ? 'par-valise' : 'par-categorie',
+      vue: LENS_SLUG[view],
       contexte: result.context,
       resume: summary(result.context),
       total: result.total,
@@ -162,5 +158,5 @@
     return false;
   }
 
-  window.VALISE_EXPORT = { summary, fileStamp, toMarkdown, toText, toCSV, toJSON, download, copy, share };
+  window.VALISE_EXPORT = { summary, fileStamp, groupsOf, toMarkdown, toText, toCSV, toJSON, download, copy, share };
 })();

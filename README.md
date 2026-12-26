@@ -1,4 +1,4 @@
-# 🧳 Valise
+# Valise
 
 Générateur de checklist de bagages : on décrit le voyage (voyageurs, durée, type,
 saison, hébergement, activités…) et l'application produit la liste de ce qu'il faut
@@ -36,17 +36,26 @@ Le dépôt peut aussi être publié tel quel avec **GitHub Pages**
 Le catalogue contient plus de 200 articles répartis en 18 catégories, dont une
 liste **« Avant de partir »** pour la maison (poubelles, volets, plantes, courrier…).
 
-### Deux affichages
+### Préparer morceau par morceau
 
-- **Par valise** (par défaut) : une liste par voyageur — *Adulte 1*, *Enfant 1*, *Bébé 1* —
-  avec les quantités **par personne**, plus un *Bagage commun* pour ce qui se partage
-  (papiers, trousse à pharmacie, matériel de camping…) et une liste *Avant de partir*
-  pour la maison. Chaque valise se renomme d'un clic sur son titre (« Papa », « Léa »…)
-  et se coche indépendamment : cocher un t-shirt dans la valise de l'un ne le coche pas
-  chez l'autre.
-- **Par catégorie** : la liste complète regroupée par thème, avec les quantités
-  totales pour le groupe. Une case grisée y signale un article déjà coché dans
-  certaines valises seulement.
+L'accueil montre la valise vue de dessus. Chaque cube est un morceau de la liste, sa
+taille suit le nombre d'articles et il se remplit à mesure qu'on coche. La même liste
+se découpe de quatre façons :
+
+- **Pièce** (par défaut) : Papiers, Dressing, Entrée, Salle de bain, Salon, Cuisine,
+  Garage… On fait une pièce, on passe à la suivante. Ce qui sert jusqu'au départ
+  (brosse à dents, téléphone…) est mis à part sous « Le matin même ».
+- **Personne** : une valise par voyageur, un bagage commun et la maison.
+- **Moment** : dans la semaine, la veille, le matin même. L'accueil rappelle ce qu'il
+  est utile de faire aujourd'hui, d'après la date de départ.
+- **Thème** : vêtements, santé, électronique…
+
+Un morceau ouvert s'affiche en **lignes**, en **vignettes** ou **un article à la fois**
+(« C'est pris », « Plus tard », « Pas cette fois »). Un article qui concerne plusieurs
+voyageurs tient sur une seule ligne : toucher la ligne le coche pour tout le monde,
+toucher une initiale pour une seule personne. Ce qui est coché rejoint « Déjà pris ».
+
+La loupe (ou la touche `/`) trouve, coche ou ajoute un article sans parcourir la liste.
 
 ### Calcul des quantités
 
@@ -57,36 +66,35 @@ le nombre de jours, etc.
 
 ## Personnalisation
 
-Trois portées lors de l'ajout d'un article, directement sous la checklist :
+Trois portées lors de l'ajout d'un article :
 
-1. **Cette liste uniquement** — un ajout ponctuel.
-2. **Toutes mes futures listes** — l'article apparaîtra systématiquement (badge « toujours »).
-3. **Les voyages qui ressemblent à celui-ci** — on coche les critères à retenir
-   (type de voyage, saison, météo, destination, transport, hébergement, activités,
-   présence d'enfants / d'un bébé / d'un animal) et l'article n'apparaîtra que
-   lorsque la configuration correspond (badge « règle »).
+1. **Cette liste** : un ajout ponctuel.
+2. **Toutes mes futures listes** : l'article revient à chaque voyage.
+3. **Les voyages qui ressemblent à celui-ci** : on coche les critères à retenir (type de
+   voyage, saison, météo, destination, transport, hébergement, activités, présence
+   d'enfants, d'un bébé ou d'un animal).
 
-L'unité de quantité est au choix : pour le voyage, par personne, par adulte, par enfant
-ou par bébé — c'est elle qui décide dans quelle valise l'article atterrit.
+Ces articles se gèrent dans **Menu → Mes articles habituels**.
 
-Les règles se gèrent depuis **⭐ Mes règles** (activer, désactiver, supprimer).
+Les prénoms se saisissent avec les voyageurs, dans « Modifier ».
 
-### Retirer et remettre
+### Écarter, déplacer, remettre
 
-- **✕** retire l'article de la liste en cours seulement.
-- **Glisser la ligne vers la gauche** (souris ou doigt) fait apparaître une corbeille :
-  l'article est alors supprimé définitivement et ne sera plus proposé dans aucune liste.
-- **🗑 Corbeille** dans la barre du haut recense les deux cas — supprimés définitivement
-  et retirés de la liste en cours — et les remet en un clic. Un compteur signale
-  ce qu'elle contient, et chaque suppression reste annulable depuis sa notification.
+Glisser une ligne vers la gauche (ou passer la souris dessus) donne accès à :
+
+- **Options** : changer la pièce ou le moment d'un article, choix retenu pour la suite ;
+- **Pas cette fois** : retiré de la liste en cours seulement ;
+- **Jamais** : plus proposé dans aucune liste.
+
+Tout se récupère dans **Menu → Corbeille**, et chaque retrait s'annule depuis sa notification.
 
 ## Exports
 
 Markdown, texte brut, CSV (tableur), JSON, impression / PDF (mise en page deux colonnes),
 copie dans le presse-papier, partage natif et lien de partage (la configuration est
 encodée dans l'URL, rien n'est envoyé sur un serveur). Tous suivent l'affichage
-courant : en vue « par valise », on obtient une liste par voyageur, prête à imprimer
-et à distribuer.
+courant : découpée par personne, la liste donne une section par voyageur, prête à
+imprimer et à distribuer.
 
 Les réglages (règles, articles masqués, listes enregistrées) s'exportent et se
 réimportent en JSON pour passer d'un appareil à l'autre.
@@ -96,7 +104,9 @@ réimportent en JSON pour passer d'un appareil à l'autre.
 ```
 index.html            page unique
 assets/styles.css     thème clair/sombre + feuille d'impression
-assets/catalog.js     catalogue d'articles, catégories et référentiels
+assets/icons.js       jeu d'icônes dessiné pour l'application
+assets/fonts/         police Archivo (licence OFL)
+assets/catalog.js     catalogue d'articles, catégories, pièces, moments et référentiels
 assets/engine.js      évaluation des conditions et calcul des quantités
 assets/storage.js     persistance localStorage
 assets/export.js      formats d'export
@@ -119,6 +129,10 @@ Dans `assets/catalog.js`, ajouter une entrée à `ITEMS` :
   when: { all: true, types: ['montagne'], seasons: ['hiver'] }
 }
 ```
+
+La pièce vient de la catégorie (`CAT_ZONE`), le moment est « la veille ». Pour une
+exception, ajouter l'`id` dans `ITEM_ZONE` ou `ITEM_MOMENT`, et dans `BY_ITEM`
+(`assets/icons.js`) pour lui donner une icône.
 
 - `qty.per` : `trip`, `person`, `personBig` (hors bébés), `adult`, `child`, `baby`, `pair`, `room`
 - `qty` accepte `base`, `perDay`, `cap` (nombre ou fonction du contexte), `min`

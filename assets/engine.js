@@ -117,17 +117,17 @@
   /* Une « valise » par voyageur, plus un bagage commun et la liste maison.  */
   function buildBags(c, names) {
     names = names || {};
-    const bags = [{ id: 'commun', label: names.commun || 'Bagage commun', icon: '🎒', kind: 'commun' }];
+    const bags = [{ id: 'commun', label: names.commun || 'Bagage commun', icon: 'backpack', kind: 'commun' }];
     for (let i = 1; i <= c.adults; i++) {
-      bags.push({ id: 'adult-' + i, label: names['adult-' + i] || 'Adulte ' + i, icon: '🧑', kind: 'adult', index: i });
+      bags.push({ id: 'adult-' + i, label: names['adult-' + i] || 'Adulte ' + i, icon: 'adult', kind: 'adult', index: i });
     }
     for (let i = 1; i <= c.children; i++) {
-      bags.push({ id: 'child-' + i, label: names['child-' + i] || 'Enfant ' + i, icon: '🧒', kind: 'child', index: i });
+      bags.push({ id: 'child-' + i, label: names['child-' + i] || 'Enfant ' + i, icon: 'child', kind: 'child', index: i });
     }
     for (let i = 1; i <= c.babies; i++) {
-      bags.push({ id: 'baby-' + i, label: names['baby-' + i] || 'Bébé ' + i, icon: '👶', kind: 'baby', index: i });
+      bags.push({ id: 'baby-' + i, label: names['baby-' + i] || 'Bébé ' + i, icon: 'baby', kind: 'baby', index: i });
     }
-    bags.push({ id: 'maison', label: names.maison || 'Avant de partir', icon: '🏡', kind: 'maison' });
+    bags.push({ id: 'maison', label: names.maison || 'Avant de partir', icon: 'key', kind: 'maison' });
     return bags;
   }
 
@@ -150,6 +150,7 @@
   /* rules        : règles personnalisées (toujours / conditionnelles)
      blacklist    : clés d'articles à ne plus jamais proposer
      manual       : articles ajoutés à la main sur cette liste
+     places       : { clé: { zone, moment } } rangements choisis à la main
      isChecked    : (bagId, key) => booléen                                   */
   function generate(cfg, opts) {
     opts = opts || {};
@@ -157,6 +158,7 @@
     const rules = opts.rules || [];
     const blacklist = opts.blacklist || [];
     const manual = opts.manual || [];
+    const places = opts.places || {};
     const isChecked = opts.isChecked || (() => false);
     const bags = buildBags(c, cfg.names);
     const byKey = new Map();
@@ -179,6 +181,7 @@
     const entryFor = (def, source, ruleId) => {
       const per = (def.qty && def.qty.per) || 'trip';
       return {
+        id: source === 'auto' ? def.id : null,
         label: def.label,
         cat: def.cat || 'perso',
         note: def.note || '',
@@ -213,6 +216,9 @@
     const items = Array.from(byKey.values());
     let instances = 0, done = 0, pieces = 0;
     items.forEach((item) => {
+      const place = places[item.key] || {};
+      item.zone = place.zone || D.ITEM_ZONE[item.id] || D.CAT_ZONE[item.cat] || 'divers';
+      item.moment = place.moment || D.ITEM_MOMENT[item.id] || 'veille';
       item.bags = bagsFor(item, bags);
       item.qty = item.perUnit * Math.max(1, item.units);
       item.checkedBags = item.bags.filter((b) => isChecked(b, item.key));
@@ -222,31 +228,40 @@
       pieces += item.qty;
     });
 
-    // 5. Regroupement par catégorie
-    const sections = D.CATEGORIES
-      .map((cat) => ({
-        id: cat.id, label: cat.label, icon: cat.icon,
-        items: items.filter((i) => i.cat === cat.id).sort(byLabel)
-      }))
-      .filter((s) => s.items.length);
-
-    // 6. Regroupement par valise (sous-groupes par catégorie)
+    // 5. Les quatre découpages d'une même liste. Dans chaque groupe, les
+    //    articles sont triés par catégorie puis par ordre alphabétique.
     const catOrder = {};
     D.CATEGORIES.forEach((cat, i) => { catOrder[cat.id] = i; });
-    const bagGroups = bags.map((bag) => {
-      const list = items.filter((i) => i.bags.indexOf(bag.id) >= 0)
-        .sort((a, b) => (catOrder[a.cat] - catOrder[b.cat]) || byLabel(a, b));
-      return Object.assign({}, bag, {
+    items.sort((a, b) => (catOrder[a.cat] - catOrder[b.cat]) || byLabel(a, b));
+
+    const groupBy = (defs, field) => defs.map((def) => {
+      const list = items.filter((i) => i[field] === def.id);
+      const slots = list.reduce((s, i) => s + i.bags.length, 0);
+      const filled = list.reduce((s, i) => s + i.checkedBags.length, 0);
+      return Object.assign({}, def, {
         items: list,
-        done: list.filter((i) => i.checkedBags.indexOf(bag.id) >= 0).length,
-        pieces: list.reduce((s, i) => s + i.perUnit, 0)
+        left: list.filter((i) => !i.checked).length,
+        ratio: slots ? filled / slots : 0
       });
+    }).filter((g) => g.items.length);
+
+    const bagGroups = bags.map((bag) => {
+      const list = items.filter((i) => i.bags.indexOf(bag.id) >= 0);
+      const filled = list.filter((i) => i.checkedBags.indexOf(bag.id) >= 0).length;
+      return Object.assign({}, bag, { items: list, left: list.length - filled, ratio: list.length ? filled / list.length : 0 });
     }).filter((b) => b.items.length);
+
+    const groups = {
+      zone: groupBy(D.ZONES, 'zone'),
+      bag: bagGroups,
+      moment: groupBy(D.MOMENTS, 'moment'),
+      cat: groupBy(D.CATEGORIES, 'cat')
+    };
 
     return {
       context: c,
       items: items,
-      sections: sections,
+      groups: groups,
       bags: bagGroups,
       total: items.length,
       instances: instances,
