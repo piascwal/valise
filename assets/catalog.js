@@ -21,41 +21,41 @@
    ============================================================ */
 
 const CATEGORIES = [
-  { id: 'documents',   label: 'Documents & argent',      icon: '🪪' },
-  { id: 'vetements',   label: 'Vêtements',               icon: '👕' },
-  { id: 'chaussures',  label: 'Chaussures',              icon: '👟' },
-  { id: 'toilette',    label: 'Toilette & beauté',       icon: '🧴' },
-  { id: 'sante',       label: 'Santé & pharmacie',       icon: '💊' },
-  { id: 'electronique',label: 'Électronique',            icon: '🔌' },
-  { id: 'bebe',        label: 'Bébé',                    icon: '🍼' },
-  { id: 'enfants',     label: 'Enfants',                 icon: '🧸' },
-  { id: 'plage',       label: 'Plage & mer',             icon: '🏖️' },
-  { id: 'montagne',    label: 'Montagne & randonnée',    icon: '🥾' },
-  { id: 'neige',       label: 'Ski & neige',             icon: '🎿' },
-  { id: 'camping',     label: 'Camping & bivouac',       icon: '⛺' },
-  { id: 'route',       label: 'Voiture & route',         icon: '🚗' },
-  { id: 'cuisine',     label: 'Repas & cuisine',         icon: '🍽️' },
-  { id: 'loisirs',     label: 'Loisirs & divers',        icon: '🎒' },
-  { id: 'animaux',     label: 'Animaux',                 icon: '🐾' },
-  { id: 'maison',      label: 'Avant de partir (maison)',icon: '🏡' },
-  { id: 'perso',       label: 'Mes ajouts',              icon: '⭐' }
+  { id: 'documents',   label: 'Documents & argent',      icon: 'passport' },
+  { id: 'vetements',   label: 'Vêtements',               icon: 'tshirt' },
+  { id: 'chaussures',  label: 'Chaussures',              icon: 'sneaker' },
+  { id: 'toilette',    label: 'Toilette & beauté',       icon: 'bottle' },
+  { id: 'sante',       label: 'Santé & pharmacie',       icon: 'pill' },
+  { id: 'electronique',label: 'Électronique',            icon: 'plug' },
+  { id: 'bebe',        label: 'Bébé',                    icon: 'babybottle' },
+  { id: 'enfants',     label: 'Enfants',                 icon: 'teddy' },
+  { id: 'plage',       label: 'Plage & mer',             icon: 'parasol' },
+  { id: 'montagne',    label: 'Montagne & randonnée',    icon: 'boot' },
+  { id: 'neige',       label: 'Ski & neige',             icon: 'skis' },
+  { id: 'camping',     label: 'Camping & bivouac',       icon: 'tent' },
+  { id: 'route',       label: 'Voiture & route',         icon: 'car' },
+  { id: 'cuisine',     label: 'Repas & cuisine',         icon: 'cutlery' },
+  { id: 'loisirs',     label: 'Loisirs & divers',        icon: 'book' },
+  { id: 'animaux',     label: 'Animaux',                 icon: 'paw' },
+  { id: 'maison',      label: 'Avant de partir (maison)',icon: 'house' },
+  { id: 'perso',       label: 'Mes ajouts',              icon: 'star' }
 ];
 
 /* Référentiels utilisés par le formulaire ------------------------------- */
 
 const TRIP_TYPES = [
-  { id: 'mer',      label: 'Mer / plage',  icon: '🌊' },
-  { id: 'montagne', label: 'Montagne',     icon: '⛰️' },
-  { id: 'ville',    label: 'Ville',        icon: '🏙️' },
-  { id: 'campagne', label: 'Campagne',     icon: '🌾' },
-  { id: 'roadtrip', label: 'Road trip',    icon: '🛣️' }
+  { id: 'mer',      label: 'Mer / plage',  icon: 'wave' },
+  { id: 'montagne', label: 'Montagne',     icon: 'mountain' },
+  { id: 'ville',    label: 'Ville',        icon: 'city' },
+  { id: 'campagne', label: 'Campagne',     icon: 'field' },
+  { id: 'roadtrip', label: 'Road trip',    icon: 'road' }
 ];
 
 const SEASONS = [
-  { id: 'printemps', label: 'Printemps', icon: '🌸' },
-  { id: 'ete',       label: 'Été',       icon: '☀️' },
-  { id: 'automne',   label: 'Automne',   icon: '🍂' },
-  { id: 'hiver',     label: 'Hiver',     icon: '❄️' }
+  { id: 'printemps', label: 'Printemps', icon: 'plant' },
+  { id: 'ete',       label: 'Été',       icon: 'sunrise' },
+  { id: 'automne',   label: 'Automne',   icon: 'umbrella' },
+  { id: 'hiver',     label: 'Hiver',     icon: 'beanie' }
 ];
 
 const CLIMATES = [
@@ -72,11 +72,11 @@ const DESTINATIONS = [
 ];
 
 const TRANSPORTS = [
-  { id: 'voiture', label: 'Voiture',  icon: '🚗' },
-  { id: 'avion',   label: 'Avion',    icon: '✈️' },
-  { id: 'train',   label: 'Train',    icon: '🚆' },
-  { id: 'bateau',  label: 'Bateau',   icon: '⛴️' },
-  { id: 'bus',     label: 'Bus',      icon: '🚌' }
+  { id: 'voiture', label: 'Voiture',  icon: 'car' },
+  { id: 'avion',   label: 'Avion',    icon: 'plane' },
+  { id: 'train',   label: 'Train',    icon: 'train' },
+  { id: 'bateau',  label: 'Bateau',   icon: 'boat' },
+  { id: 'bus',     label: 'Bus',      icon: 'bus' }
 ];
 
 const ACCOMMODATIONS = [
@@ -89,17 +89,17 @@ const ACCOMMODATIONS = [
 ];
 
 const ACTIVITIES = [
-  { id: 'baignade',  label: 'Baignade',        icon: '🏊' },
-  { id: 'rando',     label: 'Randonnée',       icon: '🥾' },
-  { id: 'ski',       label: 'Ski / snowboard', icon: '🎿' },
-  { id: 'velo',      label: 'Vélo',            icon: '🚴' },
-  { id: 'running',   label: 'Running / sport', icon: '🏃' },
-  { id: 'plongee',   label: 'Snorkeling',      icon: '🤿' },
-  { id: 'chic',      label: 'Soirée chic',     icon: '🥂' },
-  { id: 'travail',   label: 'Télétravail',     icon: '💻' },
-  { id: 'photo',     label: 'Photo',           icon: '📷' },
-  { id: 'festival',  label: 'Festival',        icon: '🎪' },
-  { id: 'peche',     label: 'Pêche',           icon: '🎣' }
+  { id: 'baignade',  label: 'Baignade',        icon: 'swim' },
+  { id: 'rando',     label: 'Randonnée',       icon: 'boot' },
+  { id: 'ski',       label: 'Ski / snowboard', icon: 'skis' },
+  { id: 'velo',      label: 'Vélo',            icon: 'bike' },
+  { id: 'running',   label: 'Running / sport', icon: 'run' },
+  { id: 'plongee',   label: 'Snorkeling',      icon: 'snorkel' },
+  { id: 'chic',      label: 'Soirée chic',     icon: 'glass' },
+  { id: 'travail',   label: 'Télétravail',     icon: 'laptop' },
+  { id: 'photo',     label: 'Photo',           icon: 'camera' },
+  { id: 'festival',  label: 'Festival',        icon: 'ticket' },
+  { id: 'peche',     label: 'Pêche',           icon: 'fish' }
 ];
 
 const OPTIONS = [
@@ -499,8 +499,70 @@ const ITEMS = [
     when: { destinations: ['europe', 'monde'] } }
 ];
 
+/* ============================================================
+   Où et quand : le découpage qui rend une longue liste faisable
+   ============================================================
+   ZONES   : la pièce de la maison où l'on va chercher l'article.
+   MOMENTS : quand on peut réellement s'en occuper.
+   Chaque article hérite de la pièce de sa catégorie (CAT_ZONE) et du
+   moment « veille » ; ITEM_ZONE et ITEM_MOMENT portent les exceptions.
+   ============================================================ */
+const ZONES = [
+  { id: 'papiers',  label: 'Papiers',         where: 'bureau, sac à main',        icon: 'passport' },
+  { id: 'dressing', label: 'Dressing',        where: 'armoire, commode',          icon: 'hanger' },
+  { id: 'entree',   label: 'Entrée',          where: 'chaussures, manteaux',      icon: 'door' },
+  { id: 'bain',     label: 'Salle de bain',   where: 'toilette, pharmacie',       icon: 'bath' },
+  { id: 'salon',    label: 'Salon',           where: 'écrans, livres, jeux',      icon: 'sofa' },
+  { id: 'enfants',  label: 'Coin des petits', where: 'chambre, table à langer',   icon: 'teddy' },
+  { id: 'cuisine',  label: 'Cuisine',         where: 'placards, frigo',           icon: 'pot' },
+  { id: 'garage',   label: 'Garage',          where: 'cave, voiture, gros matériel', icon: 'garage' },
+  { id: 'divers',   label: 'Mes ajouts',      where: 'à ranger où vous voulez',   icon: 'star' },
+  { id: 'maison',   label: 'Fermer la maison', where: 'dernier tour',             icon: 'key' }
+];
+
+const MOMENTS = [
+  { id: 'avant',  label: 'Dans la semaine', where: 'à anticiper, acheter, réserver',  icon: 'calendar' },
+  { id: 'veille', label: 'La veille',       where: 'tout ce qui peut être bouclé',    icon: 'moon' },
+  { id: 'matin',  label: 'Le matin même',   where: 'ce qui sert jusqu’au départ',     icon: 'sunrise' }
+];
+
+const CAT_ZONE = {
+  documents: 'papiers', vetements: 'dressing', chaussures: 'entree', toilette: 'bain', sante: 'bain',
+  electronique: 'salon', bebe: 'enfants', enfants: 'enfants', plage: 'garage', montagne: 'garage',
+  neige: 'garage', camping: 'garage', route: 'garage', cuisine: 'cuisine', loisirs: 'salon',
+  animaux: 'cuisine', maison: 'maison', perso: 'divers'
+};
+
+const spread = (groups) => {
+  const out = {};
+  Object.keys(groups).forEach((k) => groups[k].split(' ').forEach((id) => { out[id] = k; }));
+  return out;
+};
+
+const ITEM_ZONE = spread({
+  papiers: 'vaccins carnet-sante passeport-animal billets-festival',
+  dressing: 'maillot paréo lycra chaussettes-ski gants-ski combinaison chaussons tenue-sport serviette-plage',
+  entree: 'veste-legere manteau impermeable echarpe casquette lunettes-soleil parapluie sac-jour sac-course laisse cadenas-valise etiquettes balance',
+  bain: 'doliprane-bebe serum-phy',
+  salon: 'playlist coussin-nuque jumelles carte-rando',
+  enfants: 'jeux-plage',
+  cuisine: 'biberons lait goupillon chauffe-biberon petits-pots gouter gourde-enfant gourde barres glaciere sacs-poubelle poubelles-maison frigo',
+  garage: 'siege-auto siege-auto-enfant poussette casque-enfant panier-animal support-tel-voiture',
+  maison: 'charge-appareils'
+});
+
+const ITEM_MOMENT = spread({
+  avant: 'passeport visa ceam assurance-voyage resa-hebergement permis-intl carte-grise devises especes copies livret-famille vaccins ordonnances '
+    + 'esim forfait skis vignette ethylotest gilet-triangle revision chaines cable-demarrage adaptateur guide etiquettes '
+    + 'billets-festival cash-festival materiel-peche passeport-animal antiparasitaire courrier cles-voisin plantes carte-rando couches lait petits-pots',
+  matin: 'brosse-dents dentifrice deodorant brosse-cheveux rasoir maquillage lentilles pyjama telephone chargeur-tel '
+    + 'ecouteurs doudou biberons gigoteuse veilleuse pique-nique gouter gourde-adulte gourde-enfant glaciere cni cb permis ceinture '
+    + 'poubelles-maison frigo volets gaz-eau chauffage itineraire-partage laisse gamelles panier-animal sac-jour'
+});
+
 /* Exposition globale (scripts classiques, pas de bundler) */
 window.VALISE_DATA = {
   CATEGORIES, ITEMS, TRIP_TYPES, SEASONS, CLIMATES, DESTINATIONS,
-  TRANSPORTS, ACCOMMODATIONS, ACTIVITIES, OPTIONS
+  TRANSPORTS, ACCOMMODATIONS, ACTIVITIES, OPTIONS,
+  ZONES, MOMENTS, CAT_ZONE, ITEM_ZONE, ITEM_MOMENT
 };

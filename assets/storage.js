@@ -9,7 +9,8 @@
     blacklist: NS + 'blacklist',
     manual: NS + 'manual',
     checked: NS + 'checked',
-    trips: NS + 'trips'
+    trips: NS + 'trips',
+    places: NS + 'places'
   };
 
   function read(key, fallback) {
@@ -72,6 +73,14 @@
       write(KEYS.blacklist, this.getBlacklist().filter((e) => e.key !== key));
     },
 
+    /* Rangement choisi à la main pour un article : { clé: { zone, moment } } */
+    getPlaces: () => read(KEYS.places, {}),
+    setPlace: (key, patch) => {
+      const places = read(KEYS.places, {});
+      places[key] = Object.assign({}, places[key], patch);
+      write(KEYS.places, places);
+    },
+
     getManual: () => read(KEYS.manual, []),
     setManual: (v) => write(KEYS.manual, v),
 
@@ -96,7 +105,8 @@
       config: read(KEYS.config, null),
       rules: read(KEYS.rules, []),
       blacklist: read(KEYS.blacklist, []),
-      trips: read(KEYS.trips, [])
+      trips: read(KEYS.trips, []),
+      places: read(KEYS.places, {})
     }),
     importAll: (data) => {
       if (!data || typeof data !== 'object') throw new Error('Fichier illisible');
@@ -104,6 +114,7 @@
       if (Array.isArray(data.rules)) write(KEYS.rules, data.rules);
       if (Array.isArray(data.blacklist)) write(KEYS.blacklist, data.blacklist);
       if (Array.isArray(data.trips)) write(KEYS.trips, data.trips);
+      if (data.places && typeof data.places === 'object') write(KEYS.places, data.places);
     }
   };
 })();

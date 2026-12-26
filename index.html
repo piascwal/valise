@@ -2,233 +2,155 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Valise — générateur de checklist de voyage</title>
-  <meta name="description" content="Générez la liste de ce qu'il faut emporter selon le nombre de voyageurs, la durée, le type de voyage et la saison. Exportable et personnalisable.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Valise</title>
+  <meta name="description" content="Préparez votre valise pièce par pièce : une liste complète selon les voyageurs, la durée, la saison et les activités, découpée en morceaux faciles à boucler.">
   <meta name="color-scheme" content="light dark">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧳</text></svg>">
+  <meta name="theme-color" content="#f8cfd6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c0910" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body>
+<body data-view="home">
 
-<header class="topbar">
-  <span class="brand-logo" aria-hidden="true">🧳</span>
-  <div class="topbar-actions">
-    <button type="button" class="icon-btn" id="btn-rules" title="Mes règles" aria-label="Mes règles">⭐</button>
-    <button type="button" class="icon-btn" id="btn-bin" title="Corbeille" aria-label="Corbeille">🗑<span class="badge" id="bin-count" hidden></span></button>
-    <button type="button" class="icon-btn" id="btn-trips" title="Mes listes enregistrées" aria-label="Mes listes">💾</button>
-    <button type="button" class="icon-btn" id="btn-print-top" title="Imprimer" aria-label="Imprimer">🖨</button>
-    <button type="button" class="icon-btn accent" id="btn-export" title="Exporter" aria-label="Exporter">⬇</button>
-  </div>
-</header>
+<div class="app" id="app">
+  <!-- Accueil : le voyage et la valise vue de dessus -->
+  <main class="home" id="home" tabindex="-1"></main>
+  <!-- Un morceau de la liste -->
+  <section class="slice" id="slice" tabindex="-1" aria-live="off"></section>
+</div>
 
-<main class="layout">
+<!-- Un article à la fois, plein écran -->
+<section class="focus" id="focus" hidden></section>
 
-  <!-- ============ Colonne de configuration ============ -->
-  <aside class="panel config" id="config-panel">
-    <form id="trip-form" autocomplete="off">
-
-      <section class="field-group">
-        <h2>Voyageurs</h2>
-        <div class="counters" id="counters"></div>
-      </section>
-
-      <section class="field-group">
-        <h2>Dates</h2>
-        <div class="row">
-          <label class="field">
-            <span>Départ</span>
-            <input type="date" id="start-date" name="startDate">
-          </label>
-          <label class="field">
-            <span>Durée (jours)</span>
-            <input type="number" id="days" name="days" min="1" max="120" value="7" inputmode="numeric">
-          </label>
-        </div>
-        <div class="row">
-          <label class="field">
-            <span>Saison</span>
-            <select id="season" name="season"></select>
-          </label>
-          <label class="field">
-            <span>Météo attendue</span>
-            <select id="climate" name="climate"></select>
-          </label>
-        </div>
-      </section>
-
-      <section class="field-group">
-        <h2>Type de voyage</h2>
-        <div class="chips" id="types"></div>
-      </section>
-
-      <section class="field-group">
-        <h2>Destination & transport</h2>
-        <label class="field">
-          <span>Destination</span>
-          <select id="destination" name="destination"></select>
-        </label>
-        <div class="chips" id="transports"></div>
-      </section>
-
-      <section class="field-group">
-        <h2>Hébergement</h2>
-        <label class="field">
-          <span>Sur place</span>
-          <select id="accommodation" name="accommodation"></select>
-        </label>
-      </section>
-
-      <section class="field-group">
-        <h2>Activités prévues</h2>
-        <div class="chips" id="activities"></div>
-      </section>
-
-      <section class="field-group">
-        <h2>Précisions</h2>
-        <div class="options" id="options"></div>
-      </section>
-
-      <div class="config-footer">
-        <button type="button" class="btn ghost small" id="btn-reset">Réinitialiser</button>
-        <span class="hint">La liste se met à jour automatiquement.</span>
+<!-- ============ Panneaux ============ -->
+<dialog class="sheet tall" id="sheet-trip" aria-labelledby="trip-h">
+  <header class="sheet-head"><h2 id="trip-h">Le voyage</h2><button type="button" class="round" data-close data-icon="close" aria-label="Fermer"></button></header>
+  <form class="sheet-body" id="trip-form" autocomplete="off">
+    <section class="field-group">
+      <h3>Qui part</h3>
+      <div id="counters"></div>
+      <div class="names" id="names"></div>
+    </section>
+    <section class="field-group">
+      <h3>Quand</h3>
+      <div class="pair">
+        <label class="field"><span>Départ</span><input type="date" id="start-date"></label>
+        <label class="field"><span>Durée en jours</span><input type="number" id="days" min="1" max="120" inputmode="numeric"></label>
+        <label class="field"><span>Saison</span><select id="season"></select></label>
+        <label class="field"><span>Météo attendue</span><select id="climate"></select></label>
       </div>
-    </form>
-  </aside>
-
-  <!-- ============ Colonne checklist ============ -->
-  <section class="panel checklist">
-
-    <div class="checklist-head">
-      <div class="checklist-title">
-        <input type="text" id="list-title" value="Ma valise" aria-label="Titre de la liste">
-        <p class="summary" id="summary"></p>
+    </section>
+    <section class="field-group">
+      <h3>Quel voyage</h3>
+      <div class="picks" id="types"></div>
+    </section>
+    <section class="field-group">
+      <h3>Où et comment</h3>
+      <div class="pair">
+        <label class="field"><span>Destination</span><select id="destination"></select></label>
+        <label class="field"><span>Hébergement</span><select id="accommodation"></select></label>
       </div>
-      <div class="progress-block">
-        <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
-        <p class="stats" id="stats"></p>
-      </div>
-    </div>
+      <div class="picks" id="transports"></div>
+    </section>
+    <section class="field-group">
+      <h3>Activités</h3>
+      <div class="picks" id="activities"></div>
+    </section>
+    <section class="field-group">
+      <h3>Précisions</h3>
+      <div class="options" id="options"></div>
+    </section>
+  </form>
+  <footer class="sheet-foot"><button type="button" class="cta" data-close id="trip-done"></button></footer>
+</dialog>
 
-    <div class="toolbar">
-      <div class="views" id="views" role="group" aria-label="Mode d'affichage">
-        <button type="button" class="chip active" data-view="bag">🧳 Par valise</button>
-        <button type="button" class="chip" data-view="cat">📂 Par catégorie</button>
-      </div>
-      <div class="filters" id="filters">
-        <button type="button" class="chip active" data-filter="all">Tout</button>
-        <button type="button" class="chip" data-filter="todo">À préparer</button>
-        <button type="button" class="chip" data-filter="done">Fait</button>
-      </div>
-      <div class="toolbar-actions">
-        <button type="button" class="btn ghost small" id="btn-uncheck">Tout décocher</button>
-        <button type="button" class="btn ghost small" id="btn-save">Enregistrer</button>
-      </div>
-    </div>
+<dialog class="sheet tall" id="sheet-search" aria-label="Chercher un article">
+  <header class="sheet-head">
+    <label class="searchbox"><span data-icon="search"></span><input type="search" id="search-input" placeholder="Chercher ou ajouter un article" aria-label="Chercher ou ajouter un article" enterkeyhint="search"></label>
+    <button type="button" class="round" data-close data-icon="close" aria-label="Fermer"></button>
+  </header>
+  <div class="sheet-body rows-host" id="search-results"></div>
+</dialog>
 
-    <div id="sections" class="sections"></div>
-
-    <!-- ============ Ajout d'un article ============ -->
-    <form class="add-form" id="add-form">
-      <h2>Ajouter un article</h2>
-      <div class="add-row">
-        <input type="text" id="add-label" placeholder="Ex. : appareil à raclette" required>
-        <input type="number" id="add-qty" value="1" min="1" max="999" aria-label="Quantité">
-        <select id="add-per" aria-label="Unité">
-          <option value="trip">pour le voyage</option>
-          <option value="person">par personne</option>
-          <option value="personBig">par adulte ou enfant</option>
-          <option value="adult">par adulte</option>
-          <option value="child">par enfant</option>
-          <option value="baby">par bébé</option>
+<dialog class="sheet" id="sheet-add" aria-labelledby="add-h">
+  <header class="sheet-head"><h2 id="add-h">Ajouter un article</h2><button type="button" class="round" data-close data-icon="close" aria-label="Fermer"></button></header>
+  <form class="sheet-body" id="add-form">
+    <label class="field"><span>Article</span><input type="text" id="add-label" placeholder="Appareil à raclette" required></label>
+    <div class="pair">
+      <label class="field"><span>Quantité</span><input type="number" id="add-qty" value="1" min="1" max="999" inputmode="numeric"></label>
+      <label class="field"><span>Pour qui</span>
+        <select id="add-per">
+          <option value="trip">Tout le monde</option>
+          <option value="person">Chaque personne</option>
+          <option value="personBig">Chaque adulte et enfant</option>
+          <option value="adult">Chaque adulte</option>
+          <option value="child">Chaque enfant</option>
+          <option value="baby">Chaque bébé</option>
         </select>
-        <select id="add-cat" aria-label="Catégorie"></select>
-      </div>
-      <fieldset class="scope">
-        <legend>Ajouter à</legend>
-        <label><input type="radio" name="scope" value="list" checked> Cette liste uniquement</label>
-        <label><input type="radio" name="scope" value="always"> Toutes mes futures listes</label>
-        <label><input type="radio" name="scope" value="conditional"> Les voyages qui ressemblent à celui-ci</label>
-      </fieldset>
-      <div class="criteria hidden" id="criteria">
-        <p class="hint">Cochez les critères à retenir pour cette règle :</p>
-        <div class="criteria-list" id="criteria-list"></div>
-      </div>
-      <button type="submit" class="btn primary">Ajouter</button>
-    </form>
-
-    <p class="footnote">
-      Tout est enregistré dans votre navigateur — aucune donnée n'est envoyée sur Internet.
-    </p>
-  </section>
-</main>
-
-<!-- ============ Boîtes de dialogue ============ -->
-<dialog id="dlg-rules">
-  <div class="dlg-head">
-    <h2>⭐ Mes règles personnelles</h2>
-    <button type="button" class="btn ghost small" data-close>Fermer</button>
-  </div>
-  <div class="dlg-body">
-    <p class="hint">Les règles ajoutent automatiquement vos articles aux listes générées.</p>
-    <div id="rules-list"></div>
-    <h3>Sauvegarde</h3>
-    <div class="dlg-actions">
-      <button type="button" class="btn ghost small" id="btn-export-settings">Exporter mes réglages (JSON)</button>
-      <label class="btn ghost small file-btn">Importer un fichier
-        <input type="file" id="import-settings" accept="application/json,.json" hidden>
       </label>
+      <label class="field"><span>À prendre où</span><select id="add-zone"></select></label>
+      <label class="field"><span>Thème</span><select id="add-cat"></select></label>
+    </div>
+    <fieldset class="scope">
+      <legend>L'ajouter à</legend>
+      <label><input type="radio" name="scope" value="list" checked><span>Cette liste</span></label>
+      <label><input type="radio" name="scope" value="always"><span>Toutes mes futures listes</span></label>
+      <label><input type="radio" name="scope" value="conditional"><span>Les voyages qui ressemblent à celui-ci</span></label>
+    </fieldset>
+    <div class="criteria" id="criteria" hidden>
+      <p class="hint">Un voyage ressemble à celui-ci s'il partage :</p>
+      <div id="criteria-list"></div>
+    </div>
+    <button type="submit" class="cta">Ajouter</button>
+  </form>
+</dialog>
+
+<dialog class="sheet" id="sheet-item" aria-labelledby="item-h"><div id="item-content"></div></dialog>
+
+<dialog class="sheet" id="sheet-menu" aria-labelledby="menu-h">
+  <header class="sheet-head"><h2 id="menu-h">Valise</h2><button type="button" class="round" data-close data-icon="close" aria-label="Fermer"></button></header>
+  <div class="sheet-body menu" id="menu-list"></div>
+</dialog>
+
+<dialog class="sheet" id="sheet-trips" aria-labelledby="trips-h">
+  <header class="sheet-head"><h2 id="trips-h">Mes listes</h2><button type="button" class="round" data-close data-icon="close" aria-label="Fermer"></button></header>
+  <div class="sheet-body" id="trips-list"></div>
+</dialog>
+
+<dialog class="sheet" id="sheet-rules" aria-labelledby="rules-h">
+  <header class="sheet-head"><h2 id="rules-h">Mes articles habituels</h2><button type="button" class="round" data-close data-icon="close" aria-label="Fermer"></button></header>
+  <div class="sheet-body">
+    <div id="rules-list"></div>
+    <h3>Changer d'appareil</h3>
+    <p class="hint">Vos articles, listes et rangements tiennent dans un fichier à réimporter ailleurs.</p>
+    <div class="btns">
+      <button type="button" class="btn" id="btn-export-settings">Exporter mes réglages</button>
+      <label class="btn">Importer un fichier<input type="file" id="import-settings" accept="application/json,.json" class="vh"></label>
     </div>
   </div>
 </dialog>
 
-<dialog id="dlg-bin">
-  <div class="dlg-head">
-    <h2>🗑 Corbeille</h2>
-    <button type="button" class="btn ghost small" data-close>Fermer</button>
-  </div>
-  <div class="dlg-body">
-    <h3>Supprimés définitivement</h3>
-    <p class="hint">Ces articles ne sont plus proposés dans aucune liste. Vous pouvez les remettre à tout moment.</p>
-    <div id="blacklist-list"></div>
-    <h3>Retirés de la liste en cours</h3>
-    <div id="removed-list"></div>
+<dialog class="sheet" id="sheet-bin" aria-labelledby="bin-h">
+  <header class="sheet-head"><h2 id="bin-h">Corbeille</h2><button type="button" class="round" data-close data-icon="close" aria-label="Fermer"></button></header>
+  <div class="sheet-body" id="bin-list"></div>
+</dialog>
+
+<dialog class="sheet" id="sheet-export" aria-labelledby="export-h">
+  <header class="sheet-head"><h2 id="export-h">Partager et exporter</h2><button type="button" class="round" data-close data-icon="close" aria-label="Fermer"></button></header>
+  <div class="sheet-body">
+    <p class="hint" id="export-hint"></p>
+    <div class="menu" id="export-list"></div>
+    <details><summary>Aperçu du texte</summary><pre id="export-preview"></pre></details>
   </div>
 </dialog>
 
-<dialog id="dlg-trips">
-  <div class="dlg-head">
-    <h2>💾 Mes listes enregistrées</h2>
-    <button type="button" class="btn ghost small" data-close>Fermer</button>
-  </div>
-  <div class="dlg-body">
-    <div id="trips-list"></div>
-  </div>
-</dialog>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 
-<dialog id="dlg-export">
-  <div class="dlg-head">
-    <h2>⬇ Exporter la checklist</h2>
-    <button type="button" class="btn ghost small" data-close>Fermer</button>
-  </div>
-  <div class="dlg-body">
-    <div class="export-grid">
-      <button type="button" class="btn" data-export="md">📝 Markdown (.md)</button>
-      <button type="button" class="btn" data-export="txt">📄 Texte (.txt)</button>
-      <button type="button" class="btn" data-export="csv">📊 Tableur (.csv)</button>
-      <button type="button" class="btn" data-export="json">🗄️ JSON (.json)</button>
-      <button type="button" class="btn" data-export="print">🖨️ Imprimer / PDF</button>
-      <button type="button" class="btn" data-export="copy">📋 Copier le texte</button>
-      <button type="button" class="btn" data-export="link">🔗 Copier un lien de partage</button>
-      <button type="button" class="btn" data-export="share">📤 Partager…</button>
-    </div>
-    <h3>Aperçu</h3>
-    <pre class="preview" id="export-preview"></pre>
-  </div>
-</dialog>
+<!-- Remplie au moment d'imprimer -->
+<div class="paper" id="paper"></div>
 
-<div class="toast-stack" id="toasts" aria-live="polite"></div>
-
+<script src="assets/icons.js"></script>
 <script src="assets/catalog.js"></script>
 <script src="assets/storage.js"></script>
 <script src="assets/engine.js"></script>
